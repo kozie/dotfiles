@@ -29,8 +29,8 @@ vim.keymap.set("v", "<leader>d", "\"_d")
 -- Quicklist navigation bindings.
 vim.keymap.set("n", "<C-k>", "<cmd>cnext<CR>zz")
 vim.keymap.set("n", "<C-j>", "<cmd>cprev<CR>zz")
-vim.keymap.set("n", "<leader>k", "<cmd>lnext<CR>zz")
-vim.keymap.set("n", "<leader>j", "<cmd>lprev<CR>zz")
+-- vim.keymap.set("n", "<leader>k", "<cmd>lnext<CR>zz")
+-- vim.keymap.set("n", "<leader>j", "<cmd>lprev<CR>zz")
 
 -- Exit insert with jk
 vim.keymap.set("i", "jk", "<ESC>")
@@ -46,6 +46,9 @@ vim.keymap.set("n", "<leader>j", "<C-w>j")
 vim.keymap.set("n", "<leader>k", "<C-w>k")
 vim.keymap.set("n", "<leader>l", "<C-w>l")
 
+-- Formatting
+vim.keymap.set("n", "<leader>f", vim.lsp.buf.format)
+
 -- Move in insert mode.
 vim.keymap.set("i", "<C-h>", "<Left>")
 vim.keymap.set("i", "<C-j>", "<Down>")
@@ -53,7 +56,7 @@ vim.keymap.set("i", "<C-k>", "<Up>")
 vim.keymap.set("i", "<C-l>", "<Right>")
 
 -- End line with delimiter (; or ,)
-vim.keymap.set("i", "<C-d>;", "<Esc>A;<Esc>", { noremap = true, silent = true})
-vim.keymap.set("i", "<C-d>,", "<Esc>A,<Esc>", { noremap = true, silent = true})
-vim.keymap.set("n", ";", "<Esc>A;<Esc>", { noremap = true, silent = true})
-vim.keymap.set("n", ",", "<Esc>A,<Esc>", { noremap = true, silent = true})
+vim.keymap.set("i", "<C-d>;", "<Esc>A;<Esc>", { noremap = true, silent = true })
+vim.keymap.set("i", "<C-d>,", "<Esc>A,<Esc>", { noremap = true, silent = true })
+
+vim.keymap.set("n", "<leader>j", "i<CR><Esc>", { desc = "Insert newline at cursor (split)" })

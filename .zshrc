@@ -81,6 +81,7 @@ alias ls='ls --color'
 alias v="$EDITOR"
 alias vi="$EDITOR"
 alias g='git'
+alias e='yazi'
 alias co='git checkout'
 alias cm='git commit'
 alias add='git add'
