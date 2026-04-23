@@ -90,7 +90,8 @@ alias pull='git pull'
 alias fetch='git fetch'
 alias st='git status -u'
 alias dif='git diff -w'
-alias va='PATH="$(brew --prefix php@8.2)/bin:$PATH" valet-plus'
+#alias va='PATH="$(brew --prefix php@8.2)/bin:$PATH" valet-plus'
+alias va='valet'
 
 alias ..='cd ..'
 alias ...='cd ../..'
@@ -124,7 +125,7 @@ alias chrome='open -a Google\ Chrome'
 alias arc="open -a Arc"
 alias firefox='open -a Firefox'
 alias oo='open -a LibreOffice'
-alias xd='valet-plus xdebug';
+alias xd='valet xdebug';
 alias caf='echo "Keeping system active. Press Ctrl + c to cancel."; caffeinate -i'
 alias randhash="head -n 4096 /dev/urandom | openssl sha1 | tr -d '\n'"
 alias randpass="openssl rand -base64 32"
@@ -163,6 +164,37 @@ bb () {
 }
 alias bpl="bb addon/pipelines/home"
 alias bpr='bb "pull-requests/new?dest=env/test"'
+
+# Db importer function (similar to valet-plus' db import)
+dbim() {
+    local sql_file="$1"
+    local db_name="$2"
+
+    if [[ -z "$sql_file" || -z "$db_name" ]]; then
+        echo "${fg[red]}Usage: dbim /path/to/dump.sql[.gz] database_name${reset_color}"
+        return 1
+    fi
+
+    if [[ ! -f "$sql_file" ]]; then
+        echo "${fg[red]}SQL file not found: $sql_file${reset_color}"
+        return 1
+    fi
+
+    echo "${fg[yellow]}Ensuring database exists: $db_name${reset_color}"
+    mysql -e "CREATE DATABASE IF NOT EXISTS \`$db_name\` CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci;" || return 1
+
+    echo "${fg[yellow]}Importing...${reset_color}"
+
+    if [[ "$sql_file" == *.gz ]]; then
+        # gzipped file
+        pv "$sql_file" | gunzip | mysql "$db_name" || return 1
+    else
+        # plain sql file
+        pv "$sql_file" | mysql "$db_name" || return 1
+    fi
+
+    echo "${fg[green]}Done ✔${reset_color}"
+}
 
 # Shell integrations
 eval "$(fzf --zsh)"
