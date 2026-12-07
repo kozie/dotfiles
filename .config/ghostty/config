@@ -1,16 +1,16 @@
-# font-family = "JetBrainsMono Nerd Font Mono"
+# font-family = "Monocraft"
 font-family = "Iosevka Nerd Font Mono"
-# font-family = "IosevkaTermSlab Nerd Font Mono"
+# font-family = "AtkynsonMono NFM"
 # font-family = "FantasqueSansM Nerd Font Mono"
-# font-family = "BlexMono Nerd Font Light"
-font-size = 14
+font-size = 13
 font-thicken = true
 
-#theme = "rose-pine-moon"
+# theme = "rose-pine-moon"
 theme = "catppuccin macchiato"
 
-background-opacity = 0.9
-background-blur-radius = 10
+background-opacity = 0.8
+background-blur-radius = 6
+# background-blur = macos-glass-clear
 
 cursor-style = block
 link-url = true
@@ -19,8 +19,8 @@ macos-titlebar-style = "hidden"
 
 keybind = global:ctrl+grave_accent=toggle_quick_terminal
 
-# custom-shader = ./shaders/bloom_custom.glsl
 custom-shader = ./shaders/cursor_smear.glsl
+# custom-shader = ./shaders/bloom_custom.glsl
 # custom-shader = ./shaders/cursor_blaze.glsl
 # custom-shader = ./shaders/retro-terminal.glsl
 # custom-shader = ./shaders/bettercrt.glsl

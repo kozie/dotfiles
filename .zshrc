@@ -205,6 +205,7 @@ eval "$(zoxide init zsh)"
 
 # NVM
 export NVM_DIR="$HOME/.nvm"
+export npm_config_yes=true
 [ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && \. "/opt/homebrew/opt/nvm/nvm.sh"  # This loads nvm
 
 [ -f ~/.private.sh ] && . ~/.private.sh
