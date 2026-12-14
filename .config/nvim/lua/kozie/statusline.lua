@@ -1,7 +1,5 @@
--- Define the statusline configuration
 local M = {}
 
--- Map filetypes to emojis
 local ft_emoji = {
     c = "🐤",
     clojure = "🍭",
@@ -36,74 +34,69 @@ local ft_emoji = {
     fish = "🐟",
 }
 
--- Helper functions
-local function filetype()
-    local ft = vim.bo.filetype
+local function filetype(ft)
     if ft == "" then
         return "❓"
-    else
-        return ft_emoji[ft] or "[" .. ft .. "]"
     end
+    return ft_emoji[ft] or "[" .. ft .. "]"
 end
 
-local function modified()
-    if vim.bo.modified then
+local function modified(options)
+    if options.modified then
         return "😘 "
-    elseif not vim.bo.modifiable then
+    elseif not options.modifiable then
         return "🚧 "
-    else
+    end
+    return ""
+end
+
+local function git_branch(cwd)
+    local gitdir = vim.fn.FugitiveExtractGitDir(cwd)
+    local head = vim.fn.FugitiveHead(-1, gitdir)
+    if head == "" then
         return ""
     end
-end
-
-local function git_branch()
-    local branch = vim.fn.system("git rev-parse --abbrev-ref HEAD"):gsub("\n", "")
-    if vim.v.shell_error ~= 0 then
-        return "" -- Not a Git repository
-    end
+    local branch = head:match("^refs/heads/(.+)$") or "HEAD"
     return branch == "master" and "👑" or "🍡=" .. branch
 end
 
 local braille_chars = { "⠉", "⠒", "⠤", "⣀" }
-local function braille()
+local function braille(cur, max)
     local len = #braille_chars
-    local cur = vim.fn.line(".")
-    local max = vim.fn.line("$")
-    local pos = math.min(math.floor(len * (cur - 1) / math.max(1, max - 1)), len - 1)
+    local pos = math.min(math.floor(len * math.max(0, cur - 1) / math.max(1, max - 1)), len - 1)
     return braille_chars[pos + 1]
 end
 
--- Cherry blossom separator
 local cherry = "🌸"
 
--- Statusline function
+local function escape_statusline(text)
+    return (text:gsub("%%", "%%%%"))
+end
+
 function M.statusline()
-    local cwd = vim.api.nvim_call_function("fnamemodify", { vim.loop.cwd(), ':t'})
-    local mod = modified()
-    local ro = vim.bo.readonly and "🔒 " or ""
-    local ft = filetype()
-    local branch = git_branch()
-    local pos = "%l,%c%V"
-    local pct = "%P"
+    local win = vim.g.statusline_winid or vim.api.nvim_get_current_win()
+    local buf = vim.api.nvim_win_get_buf(win)
+    local options = vim.bo[buf]
+    local cwd = vim.fn.getcwd(win)
+    local name = vim.api.nvim_buf_get_name(buf)
+    local path = name ~= "" and vim.fn.pathshorten(vim.fs.relpath(cwd, name) or name) or ""
+    local readonly = options.readonly and "🔒 " or ""
+    local progress = braille(vim.api.nvim_win_get_cursor(win)[1], vim.api.nvim_buf_line_count(buf))
 
     return string.format(
-        "%s %s> %s %s%s %s %%= %s %s%s %s %s",
+        "%s %s> %s %s%s %s %%= %s %%l,%%c%%V%s %%P %s",
         cherry,
-        -- vim.fn.bufnr("%"),
-        cwd,
-        vim.fn.pathshorten(vim.fn.expand("%:f")),
-        mod,
-        ro,
-        ft,
-        branch,
-        pos,
-        braille(),
-        pct,
+        escape_statusline(vim.fn.fnamemodify(cwd, ":t")),
+        escape_statusline(path),
+        modified(options),
+        readonly,
+        escape_statusline(filetype(options.filetype)),
+        escape_statusline(git_branch(cwd)),
+        progress,
         cherry
     )
 end
 
--- Set the statusline
 vim.o.statusline = "%!v:lua.require'kozie.statusline'.statusline()"
 
 return M

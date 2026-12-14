@@ -1,30 +1,33 @@
 return {
-	'nvim-telescope/telescope.nvim',
-	branch = '0.1.x',
-	dependencies = {
-        'nvim-lua/plenary.nvim',
-        { 'nvim-telescope/telescope-fzf-native.nvim', build = 'make' }
+    "nvim-telescope/telescope.nvim",
+    tag = "v0.2.2",
+    cmd = "Telescope",
+    dependencies = {
+        "nvim-lua/plenary.nvim",
+        { "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
     },
-	config = function()
+    keys = {
+        { "<leader>pf", "<cmd>Telescope find_files<CR>", desc = "Fuzzy find files in cwd" },
+        { "<leader>pr", "<cmd>Telescope oldfiles<CR>", desc = "Fuzzy find recent files" },
+        { "<leader>ph", "<cmd>Telescope help_tags<CR>", desc = "Find help tags" },
+        { "<leader>pm", "<cmd>Telescope man_pages<CR>", desc = "Find man pages" },
+        { "<C-p>", "<cmd>Telescope git_files<CR>", desc = "Fuzzy find git files" },
+        { "<Tab>", "<cmd>Telescope buffers<CR>", desc = "Find buffers" },
+        {
+            "<leader>ps",
+            function()
+                require("telescope.builtin").grep_string({ search = vim.fn.input("Grep > ") })
+            end,
+            desc = "Search for a string in cwd",
+        },
+    },
+    opts = {
+        defaults = { path_display = { "smart" } },
+    },
+    config = function(_, opts)
         local telescope = require("telescope")
-		local builtin = require('telescope.builtin')
-
-        telescope.setup({
-            defaults = {
-                path_display = { "smart" },
-            }
-        })
-
+        telescope.setup(opts)
         telescope.load_extension("fzf")
-
-		vim.keymap.set('n', '<leader>pf', builtin.find_files, { desc = 'Fuzzy find files in cwd' })
-        vim.keymap.set('n', '<leader>pr', builtin.oldfiles, { desc = 'Fuzzy find recent files' })
-        vim.keymap.set('n', '<leader>ph', builtin.help_tags)
-        vim.keymap.set('n', '<leader>pm', builtin.man_pages)
-		vim.keymap.set('n', '<C-p>', builtin.git_files, { desc = 'Fuzzy find git files' })
-        vim.keymap.set('n', '<Tab>', builtin.buffers)
-		vim.keymap.set('n', '<leader>ps', function()
-			builtin.grep_string({ search = vim.fn.input("Grep > ") });
-		end)
-	end,
+        telescope.load_extension("session-lens")
+    end,
 }

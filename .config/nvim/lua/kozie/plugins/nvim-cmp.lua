@@ -30,7 +30,7 @@ return {
                     if cmp.visible() then
                         local entry = cmp.get_selected_entry()
                         if not entry then
-                            cmp.select_next_item({ behavior = cmp_select })
+                            cmp.select_next_item(cmp_select)
                         end
                         cmp.confirm()
                     elseif luasnip.locally_jumpable(1) then
@@ -48,7 +48,7 @@ return {
             }),
             snippet = {
                 expand = function(args)
-                    require('luasnip').lsp_expand(args.body) -- For `luasnip` users.
+                    luasnip.lsp_expand(args.body)
                 end,
             },
             window = {

@@ -7,29 +7,20 @@ return {
         "mason-org/mason-lspconfig.nvim",
     },
     config = function()
-        local cmp_lsp = require("cmp_nvim_lsp")
+        require("mason").setup()
 
         local capabilities = vim.tbl_deep_extend(
             "force",
-            {},
             vim.lsp.protocol.make_client_capabilities(),
-            cmp_lsp.default_capabilities())
-
-        capabilities.textDocument.completion.completionItem.snippetSupport = true
-
-        -- Core setup
-        require("mason").setup()
-        require("mason-lspconfig").setup({
-            ensure_installed = { "lua_ls", "emmet_ls", "phpactor", "pyright" },
-            -- automatic_enable = false, -- optionally disable automatic setup
-        })
+            require("cmp_nvim_lsp").default_capabilities()
+        )
 
         -- Lua
         vim.lsp.config("lua_ls", {
             capabilities = capabilities,
             settings = {
                 Lua = {
-                    runtime = { version = "Lua 5.4.7" },
+                    runtime = { version = "Lua 5.4" },
                     diagnostics = {
                         globals = { "bit", "vim", "it", "describe", "before_each", "after_each" },
                     },
@@ -45,11 +36,16 @@ return {
         })
 
         -- PHP
-        vim.lsp.config("phpactor", {
+        local phpactor = {
             capabilities = capabilities,
             filetypes = { "php", "cucumber" },
-            -- cmd = { "/opt/homebrew/opt/php@8.2/bin/php", "phpactor", "language-server" },
-        })
+        }
+        local php_bin = "/opt/homebrew/opt/php@8.4/bin"
+        if vim.fn.executable(php_bin .. "/php") == 1 then
+            -- Prefer the team's default PHP runtime for Phpactor.
+            phpactor.cmd_env = { PATH = php_bin .. ":" .. vim.env.PATH }
+        end
+        vim.lsp.config("phpactor", phpactor)
 
         -- Python
         vim.lsp.config("pyright", {
@@ -84,6 +80,10 @@ return {
             underline = true,
             signs = true,
             update_in_insert = false,
+        })
+
+        require("mason-lspconfig").setup({
+            ensure_installed = { "lua_ls", "emmet_ls", "phpactor", "pyright" },
         })
     end
 }
