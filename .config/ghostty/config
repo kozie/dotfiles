@@ -1,8 +1,7 @@
-# font-family = "Monocraft"
-font-family = "Iosevka Nerd Font Mono"
-# font-family = "AtkynsonMono NFM"
 # font-family = "FantasqueSansM Nerd Font Mono"
-font-size = 13
+# font-family = "Iosevka Nerd Font Mono"
+font-family = "Maple Mono NF"
+font-size = 12
 font-thicken = true
 
 # theme = "rose-pine-moon"
